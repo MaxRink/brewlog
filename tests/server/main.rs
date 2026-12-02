@@ -18,6 +18,7 @@ pub mod pages;
 pub mod roasters_api;
 pub mod roasts_api;
 pub mod scan_api;
+pub mod shots_api;
 pub mod static_assets;
 pub mod stats_api;
 pub mod test_macros;

@@ -9,7 +9,7 @@ use crate::application::services::{
 use crate::domain::repositories::{
     AiUsageRepository, BagRepository, BrewRepository, CafeRepository, CupRepository,
     GearRepository, ImageRepository, PasskeyCredentialRepository, RegistrationTokenRepository,
-    RoastRepository, RoasterRepository, SessionRepository, StatsRepository,
+    RoastRepository, RoasterRepository, SessionRepository, ShotRepository, StatsRepository,
     TimelineEventRepository, TokenRepository, UserRepository,
 };
 use crate::infrastructure::backup::BackupService;
@@ -26,6 +26,7 @@ use crate::infrastructure::repositories::registration_tokens::SqlRegistrationTok
 use crate::infrastructure::repositories::roasters::SqlRoasterRepository;
 use crate::infrastructure::repositories::roasts::SqlRoastRepository;
 use crate::infrastructure::repositories::sessions::SqlSessionRepository;
+use crate::infrastructure::repositories::shots::SqlShotRepository;
 use crate::infrastructure::repositories::stats::SqlStatsRepository;
 use crate::infrastructure::repositories::timeline_events::SqlTimelineEventRepository;
 use crate::infrastructure::repositories::tokens::SqlTokenRepository;
@@ -41,6 +42,8 @@ pub struct AppStateConfig {
     pub foursquare_url: String,
     pub foursquare_api_key: String,
     pub inference_provider: crate::infrastructure::ai::InferenceProvider,
+    /// Feature flag (`BREWLOG_ESPRESSO`). The schema is migrated either way.
+    pub espresso_enabled: bool,
     pub stats_invalidator: StatsInvalidator,
     pub timeline_invalidator: TimelineInvalidator,
 }
@@ -54,6 +57,7 @@ pub struct AppState {
     pub brew_repo: Arc<dyn BrewRepository>,
     pub cafe_repo: Arc<dyn CafeRepository>,
     pub cup_repo: Arc<dyn CupRepository>,
+    pub shot_repo: Arc<dyn ShotRepository>,
     pub timeline_repo: Arc<dyn TimelineEventRepository>,
     pub user_repo: Arc<dyn UserRepository>,
     pub token_repo: Arc<dyn TokenRepository>,
@@ -69,6 +73,7 @@ pub struct AppState {
     pub foursquare_url: String,
     pub foursquare_api_key: String,
     pub inference_provider: crate::infrastructure::ai::InferenceProvider,
+    pub espresso_enabled: bool,
     pub backup_service: Arc<BackupService>,
     pub roaster_service: RoasterService,
     pub roast_service: RoastService,
@@ -97,6 +102,7 @@ impl AppState {
         let brew_repo: Arc<dyn BrewRepository> = Arc::new(SqlBrewRepository::new(pool.clone()));
         let cafe_repo: Arc<dyn CafeRepository> = Arc::new(SqlCafeRepository::new(pool.clone()));
         let cup_repo: Arc<dyn CupRepository> = Arc::new(SqlCupRepository::new(pool.clone()));
+        let shot_repo: Arc<dyn ShotRepository> = Arc::new(SqlShotRepository::new(pool.clone()));
         let timeline_repo: Arc<dyn TimelineEventRepository> =
             Arc::new(SqlTimelineEventRepository::new(pool.clone()));
         let user_repo: Arc<dyn UserRepository> = Arc::new(SqlUserRepository::new(pool.clone()));
@@ -140,6 +146,7 @@ impl AppState {
             brew_repo,
             cafe_repo,
             cup_repo,
+            shot_repo,
             timeline_repo,
             user_repo,
             token_repo,
@@ -159,6 +166,7 @@ impl AppState {
             foursquare_url: config.foursquare_url,
             foursquare_api_key: config.foursquare_api_key,
             inference_provider: config.inference_provider,
+            espresso_enabled: config.espresso_enabled,
             backup_service,
             roaster_service,
             roast_service,

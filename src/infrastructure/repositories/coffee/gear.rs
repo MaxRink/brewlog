@@ -41,6 +41,9 @@ impl SqlGearRepository {
             GearCategory::Grinder => "category = 'grinder'",
             GearCategory::Brewer => "category = 'brewer'",
             GearCategory::FilterPaper => "category = 'filter_paper'",
+            GearCategory::EspressoMachine => "category = 'espresso_machine'",
+            GearCategory::Portafilter => "category = 'portafilter'",
+            GearCategory::Basket => "category = 'basket'",
         })
     }
 }

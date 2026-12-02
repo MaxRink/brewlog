@@ -503,6 +503,7 @@ async fn restore_to_non_empty_database_fails() {
         brews: vec![],
         cafes: vec![],
         cups: vec![],
+        shots: vec![],
         timeline_events: vec![],
         images: vec![],
     };
@@ -597,6 +598,7 @@ async fn backup_restore_requires_auth() {
         brews: vec![],
         cafes: vec![],
         cups: vec![],
+        shots: vec![],
         timeline_events: vec![],
         images: vec![],
     };
@@ -629,6 +631,7 @@ async fn backup_restore_non_empty_db_returns_conflict() {
         brews: vec![],
         cafes: vec![],
         cups: vec![],
+        shots: vec![],
         timeline_events: vec![],
         images: vec![],
     };

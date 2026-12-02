@@ -5,3 +5,4 @@ pub mod cups;
 pub mod gear;
 pub mod roasters;
 pub mod roasts;
+pub mod shots;

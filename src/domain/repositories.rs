@@ -10,7 +10,7 @@ use crate::domain::cups::{Cup, CupFilter, CupSortKey, CupWithDetails, NewCup, Up
 use crate::domain::gear::{Gear, GearFilter, GearSortKey, NewGear, UpdateGear};
 use crate::domain::ids::{
     BagId, BrewId, CafeId, CupId, GearId, PasskeyCredentialId, RegistrationTokenId, RoastId,
-    RoasterId, SessionId, TokenId, UserId,
+    RoasterId, SessionId, ShotId, TokenId, UserId,
 };
 use crate::domain::images::EntityImage;
 use crate::domain::passkey_credentials::{NewPasskeyCredential, PasskeyCredential};
@@ -20,6 +20,7 @@ use crate::domain::roasters::{NewRoaster, Roaster, UpdateRoaster};
 use crate::domain::roasts::RoastSortKey;
 use crate::domain::roasts::{NewRoast, Roast, RoastWithRoaster, UpdateRoast};
 use crate::domain::sessions::{NewSession, Session};
+use crate::domain::shots::{NewShot, Shot, UpdateShot};
 use crate::domain::timeline::{NewTimelineEvent, TimelineEvent, TimelineSortKey};
 use crate::domain::tokens::{NewToken, Token};
 use crate::domain::users::{NewUser, User};
@@ -273,6 +274,16 @@ pub trait CupRepository: Send + Sync {
         let page = self.list(CupFilter::default(), &request, None).await?;
         Ok(page.items)
     }
+}
+
+/// Espresso shots. No pagination or enrichment until shots get a UI.
+#[async_trait]
+pub trait ShotRepository: Send + Sync {
+    async fn insert(&self, shot: NewShot) -> Result<Shot, RepositoryError>;
+    async fn get(&self, id: ShotId) -> Result<Shot, RepositoryError>;
+    async fn list(&self) -> Result<Vec<Shot>, RepositoryError>;
+    async fn update(&self, id: ShotId, changes: UpdateShot) -> Result<Shot, RepositoryError>;
+    async fn delete(&self, id: ShotId) -> Result<(), RepositoryError>;
 }
 
 #[async_trait]

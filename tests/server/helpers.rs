@@ -89,6 +89,7 @@ fn test_state_config() -> AppStateConfig {
             api_key: String::new(),
             model: "openrouter/free".to_string(),
         },
+        espresso_enabled: false,
         stats_invalidator: brewlog::application::services::StatsInvalidator::new(stats_tx),
         timeline_invalidator: brewlog::application::services::TimelineInvalidator::new(timeline_tx),
     }
@@ -176,6 +177,7 @@ pub async fn spawn_app_with_timeline_sync() -> TestApp {
             api_key: String::new(),
             model: "openrouter/free".to_string(),
         },
+        espresso_enabled: false,
         stats_invalidator: brewlog::application::services::StatsInvalidator::new(stats_tx),
         timeline_invalidator: brewlog::application::services::TimelineInvalidator::new(timeline_tx),
     };
@@ -202,6 +204,19 @@ pub async fn spawn_app_with_timeline_sync() -> TestApp {
 
     let app = spawn_app_inner_from_state(state, None).await;
     add_auth_to_app(app).await
+}
+
+/// Spawn an authenticated test app with `BREWLOG_ESPRESSO` enabled.
+#[allow(dead_code)]
+pub async fn spawn_app_with_espresso() -> TestApp {
+    let database = Database::connect("sqlite::memory:")
+        .await
+        .expect("Failed to connect to in-memory database");
+    let config = AppStateConfig {
+        espresso_enabled: true,
+        ..test_state_config()
+    };
+    add_auth_to_app(spawn_app_inner(database, config, None).await).await
 }
 
 pub async fn spawn_app_with_foursquare_mock() -> TestApp {
@@ -414,12 +429,9 @@ pub async fn create_default_gear(
     make: &str,
     model: &str,
 ) -> brewlog::domain::gear::Gear {
-    let gear_category = match category {
-        "grinder" => brewlog::domain::gear::GearCategory::Grinder,
-        "brewer" => brewlog::domain::gear::GearCategory::Brewer,
-        "filter_paper" => brewlog::domain::gear::GearCategory::FilterPaper,
-        _ => panic!("Unknown gear category: {}", category),
-    };
+    let gear_category: brewlog::domain::gear::GearCategory = category
+        .parse()
+        .unwrap_or_else(|()| panic!("Unknown gear category: {}", category));
     create_entity(
         app,
         "/gear",

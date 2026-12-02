@@ -101,6 +101,7 @@ fn ensure_server_started() -> Result<(String, String), String> {
                                 api_key: String::new(),
                                 model: "openrouter/free".to_string(),
                             },
+                        espresso_enabled: false,
                         stats_invalidator: brewlog::application::services::StatsInvalidator::new(
                             stats_tx,
                         ),

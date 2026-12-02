@@ -15,6 +15,10 @@ pub enum GearCategory {
     Brewer,
     #[serde(rename = "filter_paper")]
     FilterPaper,
+    #[serde(rename = "espresso_machine")]
+    EspressoMachine,
+    Portafilter,
+    Basket,
 }
 
 impl GearCategory {
@@ -23,6 +27,9 @@ impl GearCategory {
             GearCategory::Grinder => "grinder",
             GearCategory::Brewer => "brewer",
             GearCategory::FilterPaper => "filter_paper",
+            GearCategory::EspressoMachine => "espresso_machine",
+            GearCategory::Portafilter => "portafilter",
+            GearCategory::Basket => "basket",
         }
     }
 
@@ -31,7 +38,18 @@ impl GearCategory {
             GearCategory::Grinder => "Grinder",
             GearCategory::Brewer => "Brewer",
             GearCategory::FilterPaper => "Filter Paper",
+            GearCategory::EspressoMachine => "Machine",
+            GearCategory::Portafilter => "Portafilter",
+            GearCategory::Basket => "Basket",
         }
+    }
+
+    /// Espresso gear is only accepted when `BREWLOG_ESPRESSO` is enabled.
+    pub fn is_espresso(&self) -> bool {
+        matches!(
+            self,
+            GearCategory::EspressoMachine | GearCategory::Portafilter | GearCategory::Basket
+        )
     }
 }
 
@@ -43,6 +61,9 @@ impl FromStr for GearCategory {
             "grinder" => Ok(GearCategory::Grinder),
             "brewer" => Ok(GearCategory::Brewer),
             "filter_paper" => Ok(GearCategory::FilterPaper),
+            "espresso_machine" => Ok(GearCategory::EspressoMachine),
+            "portafilter" => Ok(GearCategory::Portafilter),
+            "basket" => Ok(GearCategory::Basket),
             _ => Err(()),
         }
     }

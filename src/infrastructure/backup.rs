@@ -17,8 +17,10 @@ use crate::domain::ids::{
 };
 use crate::domain::roasters::Roaster;
 use crate::domain::roasts::Roast;
+use crate::domain::shots::Shot;
 use crate::domain::timeline::TimelineEvent;
 use crate::infrastructure::database::{DatabasePool, DatabaseTransaction};
+use crate::infrastructure::repositories::shots::{SHOT_COLUMNS, ShotRecord, encode_sensory};
 
 fn decode_json_vec<T: serde::de::DeserializeOwned>(
     raw: Option<String>,
@@ -82,6 +84,9 @@ pub struct BackupData {
     pub cafes: Vec<Cafe>,
     #[serde(default)]
     pub cups: Vec<Cup>,
+    /// Espresso shots. Omitted when empty, so backups without shots are unchanged.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shots: Vec<Shot>,
     pub timeline_events: Vec<TimelineEvent>,
     #[serde(default)]
     pub images: Vec<BackupImage>,
@@ -104,6 +109,7 @@ impl BackupService {
         let brews = self.export_brews().await?;
         let cafes = self.export_cafes().await?;
         let cups = self.export_cups().await?;
+        let shots = self.export_shots().await?;
         let timeline_events = self.export_timeline_events().await?;
         let images = self.export_images().await?;
 
@@ -117,6 +123,7 @@ impl BackupService {
             brews,
             cafes,
             cups,
+            shots,
             timeline_events,
             images,
         })
@@ -138,6 +145,7 @@ impl BackupService {
         self.restore_brews(&mut tx, &data.brews).await?;
         self.restore_cafes(&mut tx, &data.cafes).await?;
         self.restore_cups(&mut tx, &data.cups).await?;
+        self.restore_shots(&mut tx, &data.shots).await?;
         self.restore_timeline_events(&mut tx, &data.timeline_events)
             .await?;
         self.restore_images(&mut tx, &data.images).await?;
@@ -164,6 +172,7 @@ impl BackupService {
         let tables = [
             "entity_images",
             "brews",
+            "shots",
             "cups",
             "bags",
             "roasts",
@@ -275,6 +284,16 @@ impl BackupService {
         Ok(records.into_iter().map(CupRecord::into_domain).collect())
     }
 
+    async fn export_shots(&self) -> anyhow::Result<Vec<Shot>> {
+        let query = format!("SELECT {SHOT_COLUMNS} FROM shots ORDER BY id");
+        let records = sqlx::query_as::<_, ShotRecord>(AssertSqlSafe(query))
+            .fetch_all(&self.pool)
+            .await
+            .context("failed to export shots")?;
+
+        Ok(records.into_iter().map(Shot::from).collect())
+    }
+
     async fn export_timeline_events(&self) -> anyhow::Result<Vec<TimelineEvent>> {
         let records = sqlx::query_as::<_, TimelineEventRecord>(
             "SELECT id, entity_type, entity_id, action, occurred_at, title, details_json, tasting_notes_json, slug, roaster_slug, brew_data_json FROM timeline_events ORDER BY id",
@@ -309,6 +328,7 @@ impl BackupService {
             "bags",
             "gear",
             "brews",
+            "shots",
             "cafes",
             "cups",
             "timeline_events",
@@ -523,6 +543,49 @@ impl BackupService {
             .execute(&mut **tx)
             .await
             .context("failed to restore cup")?;
+        }
+
+        Ok(())
+    }
+
+    async fn restore_shots(
+        &self,
+        tx: &mut DatabaseTransaction<'_>,
+        shots: &[Shot],
+    ) -> anyhow::Result<()> {
+        // Like brews, restored shots start without refundable stock.
+        let query = format!(
+            "INSERT INTO shots ({SHOT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        for shot in shots {
+            sqlx::query(AssertSqlSafe(query.clone()))
+                .bind(i64::from(shot.id))
+                .bind(i64::from(shot.bag_id))
+                .bind(i64::from(shot.grinder_id))
+                .bind(i64::from(shot.machine_id))
+                .bind(shot.portafilter_id.map(i64::from))
+                .bind(shot.basket_id.map(i64::from))
+                .bind(shot.grind_setting)
+                .bind(shot.dose)
+                .bind(shot.beverage_mass)
+                .bind(shot.target_dose)
+                .bind(shot.target_beverage_mass)
+                .bind(shot.shot_time)
+                .bind(shot.preinfusion_time)
+                .bind(shot.temp_setpoint)
+                .bind(shot.temp_measured)
+                .bind(shot.tds)
+                .bind(shot.extraction_yield)
+                .bind(shot.profile.as_deref())
+                .bind(shot.stop_reason.as_deref())
+                .bind(shot.notes.as_deref())
+                .bind(shot.enjoyment)
+                .bind(encode_sensory(&shot.sensory))
+                .bind(shot.created_at)
+                .bind(shot.updated_at)
+                .execute(&mut **tx)
+                .await
+                .context("failed to restore shot")?;
         }
 
         Ok(())

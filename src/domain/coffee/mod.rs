@@ -6,6 +6,7 @@ pub mod gear;
 pub mod nearby_cafes;
 pub mod roasters;
 pub mod roasts;
+pub mod shots;
 
 /// Trims an optional string field, converting empty/whitespace-only values to `None`.
 pub(crate) fn normalize_optional_field(value: Option<String>) -> Option<String> {

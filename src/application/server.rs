@@ -26,6 +26,7 @@ pub struct ServerConfig {
     pub insecure_cookies: bool,
     pub inference_provider: crate::infrastructure::ai::InferenceProvider,
     pub foursquare_api_key: String,
+    pub espresso_enabled: bool,
 }
 
 pub async fn serve(config: ServerConfig) -> anyhow::Result<()> {
@@ -58,6 +59,7 @@ pub async fn serve(config: ServerConfig) -> anyhow::Result<()> {
             foursquare_url: crate::infrastructure::foursquare::FOURSQUARE_SEARCH_URL.to_string(),
             foursquare_api_key: config.foursquare_api_key,
             inference_provider: config.inference_provider,
+            espresso_enabled: config.espresso_enabled,
             stats_invalidator: stats_invalidator.clone(),
             timeline_invalidator,
         },

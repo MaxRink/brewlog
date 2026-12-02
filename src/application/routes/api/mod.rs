@@ -8,7 +8,7 @@ pub(crate) mod system;
 // Re-exports for backward compatibility
 pub(crate) use analytics::stats;
 pub(crate) use auth::{tokens, webauthn};
-pub(crate) use coffee::{bags, brews, cafes, checkin, cups, gear, roasters, roasts, scan};
+pub(crate) use coffee::{bags, brews, cafes, checkin, cups, gear, roasters, roasts, scan, shots};
 pub(crate) use system::{admin, backup, timeline};
 
 use axum::extract::DefaultBodyLimit;
@@ -79,6 +79,13 @@ pub(super) fn router() -> axum::Router<AppState> {
             post(scan::submit_scan).layer(DefaultBodyLimit::max(10 * 1024 * 1024)),
         )
         .route("/check-in", post(checkin::submit_checkin))
+        .route("/shots", get(shots::list_shots).post(shots::create_shot))
+        .route(
+            "/shots/{id}",
+            get(shots::get_shot)
+                .put(shots::update_shot)
+                .delete(shots::delete_shot),
+        )
         .route("/cups", get(cups::list_cups).post(cups::create_cup))
         .route(
             "/cups/{id}",

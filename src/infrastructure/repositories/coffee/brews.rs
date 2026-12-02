@@ -64,7 +64,7 @@ impl SqlBrewRepository {
     }
 
     // The caller holds SQLite's write lock before reading stock or brew state.
-    async fn deduct_stock(
+    pub(crate) async fn deduct_stock(
         tx: &mut DatabaseTransaction<'_>,
         bag_id: BagId,
         dose: f64,
@@ -108,7 +108,7 @@ impl SqlBrewRepository {
         id: BrewId,
         changes: &UpdateBrew,
     ) -> Result<f64, RepositoryError> {
-        let (old_bag, old_dose, mut credit): (i64, f64, f64) = sqlx::query_as(
+        let (old_bag, old_dose, credit): (i64, f64, f64) = sqlx::query_as(
             "SELECT bag_id, coffee_weight, inventory_deducted FROM brews WHERE id = ?",
         )
         .bind(id.into_inner())
@@ -116,9 +116,29 @@ impl SqlBrewRepository {
         .await
         .map_err(|err| RepositoryError::unexpected(err.to_string()))?
         .ok_or(RepositoryError::NotFound)?;
-        let old_bag = BagId::new(old_bag);
-        let new_bag = changes.bag_id.unwrap_or(old_bag);
-        let new_dose = changes.coffee_weight.unwrap_or(old_dose);
+        Self::rebalance_stock(
+            tx,
+            BagId::new(old_bag),
+            old_dose,
+            credit,
+            changes.bag_id,
+            changes.coffee_weight,
+        )
+        .await
+    }
+
+    /// Move or adjust a recorded deduction when the bag or dose changes.
+    /// Returns the new amount deducted. Shared with espresso shots.
+    pub(crate) async fn rebalance_stock(
+        tx: &mut DatabaseTransaction<'_>,
+        old_bag: BagId,
+        old_dose: f64,
+        mut credit: f64,
+        new_bag: Option<BagId>,
+        new_dose: Option<f64>,
+    ) -> Result<f64, RepositoryError> {
+        let new_bag = new_bag.unwrap_or(old_bag);
+        let new_dose = new_dose.unwrap_or(old_dose);
         if new_bag != old_bag {
             Self::restore_stock(tx, old_bag, credit).await?;
             credit = Self::deduct_stock(tx, new_bag, new_dose).await?;

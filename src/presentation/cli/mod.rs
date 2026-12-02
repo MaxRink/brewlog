@@ -7,6 +7,7 @@ pub mod gear;
 mod macros;
 pub mod roasters;
 pub mod roasts;
+pub mod shots;
 pub mod timeline;
 pub mod tokens;
 
@@ -23,6 +24,7 @@ use cups::CupCommands;
 use gear::GearCommands;
 use roasters::RoasterCommands;
 use roasts::RoastCommands;
+use shots::ShotCommands;
 use timeline::TimelineCommands;
 use tokens::TokenCommands;
 
@@ -74,6 +76,12 @@ pub enum Commands {
     Brew {
         #[command(subcommand)]
         command: BrewCommands,
+    },
+
+    /// Manage espresso shots (requires `BREWLOG_ESPRESSO` on the server)
+    Shot {
+        #[command(subcommand)]
+        command: ShotCommands,
     },
 
     /// Manage cafes
@@ -174,6 +182,10 @@ pub struct ServeCommand {
     /// Optional Foursquare Places API key. Nearby cafe search is disabled when unset or blank.
     #[arg(long, env = "BREWLOG_FOURSQUARE_API_KEY")]
     pub foursquare_api_key: Option<String>,
+
+    /// Enable espresso shot tracking. Off by default; database migrations run either way.
+    #[arg(long, env = "BREWLOG_ESPRESSO")]
+    pub espresso: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]

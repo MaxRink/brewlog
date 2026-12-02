@@ -7,3 +7,4 @@ pub(crate) mod gear;
 pub(crate) mod roasters;
 pub(crate) mod roasts;
 pub(crate) mod scan;
+pub(crate) mod shots;

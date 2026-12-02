@@ -264,7 +264,9 @@ pub struct UpdateBrew {
 
 /// Preserve explicit null as a change, while `serde(default)` handles omission.
 #[allow(clippy::option_option)] // Outer option tracks presence; inner option tracks null.
-fn deserialize_nullable_update<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+pub(crate) fn deserialize_nullable_update<'de, D, T>(
+    deserializer: D,
+) -> Result<Option<Option<T>>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: Deserialize<'de>,

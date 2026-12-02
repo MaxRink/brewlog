@@ -64,6 +64,9 @@ pub(crate) async fn create_gear(
     let (request, search) = query.into_request_and_search::<GearSortKey>();
     let (submission, source) = payload.into_parts();
     let (new_gear, image_data_url) = submission.into_parts().map_err(ApiError::from)?;
+    if new_gear.category.is_espresso() {
+        crate::application::routes::api::shots::ensure_espresso_enabled(&state)?;
+    }
 
     let gear = state
         .gear_service

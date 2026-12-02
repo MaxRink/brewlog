@@ -5,7 +5,7 @@ use brewlog::infrastructure::backup::BackupData;
 use brewlog::infrastructure::client::BrewlogClient;
 use brewlog::presentation::cli::{
     Cli, Commands, InferenceProviderKind, ServeCommand, bags, brews, cafes, cups, gear, roasters,
-    roasts, timeline, tokens,
+    roasts, shots, timeline, tokens,
 };
 use clap::Parser;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
@@ -48,6 +48,10 @@ async fn main() -> Result<()> {
         Commands::Cup { command } => {
             let client = BrewlogClient::from_base_url(&cli.api_url)?;
             cups::run(&client, command).await
+        }
+        Commands::Shot { command } => {
+            let client = BrewlogClient::from_base_url(&cli.api_url)?;
+            shots::run(&client, command).await
         }
         Commands::Token { command } => {
             let client = BrewlogClient::from_base_url(&cli.api_url)?;
@@ -135,6 +139,7 @@ async fn run_server(command: ServeCommand) -> Result<()> {
         insecure_cookies,
         inference_provider,
         foursquare_api_key,
+        espresso_enabled: command.espresso,
     };
 
     serve(config).await

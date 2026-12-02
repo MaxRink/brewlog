@@ -109,8 +109,23 @@ directory is loaded automatically via [dotenvy](https://crates.io/crates/dotenvy
 | `BREWLOG_DATABASE_URL`     | Database connection string                                             | `sqlite://brewlog.db`   |
 | `BREWLOG_BIND_ADDRESS`     | Server bind address                                                    | `127.0.0.1:3000`        |
 | `BREWLOG_INSECURE_COOKIES` | Disable the `Secure` cookie flag (auto-enabled for localhost defaults) | `false`                 |
+| `BREWLOG_ESPRESSO`         | Enable espresso shot tracking (see below)                              | `false`                 |
 | `RUST_LOG`                 | Log level filter                                                       | `info`                  |
 | `RUST_LOG_FORMAT`          | Set to `json` for structured log output                                | —                       |
+
+### Espresso shots (optional)
+
+Espresso support is off by default and does not change the filter workflow. Set
+`BREWLOG_ESPRESSO=true` to enable the `/api/v1/shots` endpoints, the `brewlog shot` CLI commands
+and the `espresso_machine`, `portafilter` and `basket` gear categories. When it is off, these
+return a validation error that explains how to enable them. Database migrations run on every
+start whether or not the flag is set, so the flag can be switched on or off at any time.
+
+A shot records the dose and the beverage output mass in grams (not water volume), recipe targets
+separately from measured values, shot time (pump start to pump stop) and preinfusion in seconds,
+setpoint and measured temperature, measured TDS and extraction yield, and optional notes,
+enjoyment and sensory scores. Missing values stay empty; nothing is derived. There is no web UI
+for shots yet.
 
 ### CLI Client
 
