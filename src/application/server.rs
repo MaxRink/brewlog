@@ -59,7 +59,7 @@ pub async fn serve(config: ServerConfig) -> anyhow::Result<()> {
     );
     let oidc = match config.oidc {
         Some(oidc_config) => Some(Arc::new(
-            OidcService::discover(oidc_config, reqwest::Client::new()).await?,
+            OidcService::discover(oidc_config, openidconnect::reqwest::Client::new()).await?,
         )),
         None => None,
     };
